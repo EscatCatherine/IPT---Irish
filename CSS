@@ -1,0 +1,32 @@
+<style>
+    .console-box {
+        background-color: #1e1e1e;
+        color: #d4d4d4;
+        font-family: 'Consolas', 'Courier New', monospace;
+        padding: 20px;
+        border-radius: 8px;
+        width: 400px;
+        border-left: 5px solid #007acc;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .blue-text { color: #569cd6; }
+    .label { font-weight: bold; }
+    .header { border-bottom: 1px solid #333; margin-bottom: 10px; padding-bottom: 5px; color: #888; font-size: 0.8em; }
+</style>
+
+<div class="console-box">
+    <div class="header">SYSTEM_LOG_v2.0</div>
+    <span class="label">Employee Number:</span><br>
+    2026-9941<br>
+    <span class="label">Which office are you located?</span><br>
+    Philippines<br><br>
+    
+    <span class="blue-text">You clocked in at:</span><br>
+    Date: 04/06/26<br>
+    Time: 08:07:15 PM<br><br>
+    
+    <span class="label">Employee Log:</span><br>
+    Name: <span class="blue-text">Yelo De Ocampo</span><br>
+    Location: Philippines<br>
+    Time-In: 04/06/26 08:07:15 PM
+</div>

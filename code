@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+
+namespace StaffManagementSystem
+{
+    // 1. ABSTRACTION: Logic for processing shift data
+    public abstract class ShiftProcessor
+    {
+        public abstract double GetTotalDuration(DateTime start, DateTime end);
+        public abstract string FetchPayrollNote(double hours);
+    }
+
+    // 2. INHERITANCE: SiteManager handles location-specific data
+    public class SiteManager : ShiftProcessor
+    {
+        // 3. ENCAPSULATION: Secure private field for site info
+        private string _assignedSite;
+        public string AssignedSite 
+        { 
+            get { return _assignedSite; }
+            private set { _assignedSite = value; } 
+        }
+
+        public SiteManager(string site)
+        {
+            _assignedSite = site;
+        }
+
+        public override double GetTotalDuration(DateTime start, DateTime end)
+        {
+            return (end - start).TotalHours;
+        }
+
+        public override string FetchPayrollNote(double hours)
+        {
+            const double StandardShift = 9.0;
+            if (hours == StandardShift) return "";
+            
+            if (hours < StandardShift)
+            {
+                double deficit = StandardShift - hours;
+                return $"Early Out. Hours left: {deficit:F0} hours";
+            }
+            
+            double surplus = hours - StandardShift;
+            return $"Overtime. Hours extended: {surplus:F0} hours";
+        }
+
+        public DateTime GetRegionalTime()
+        {
+            string zoneId = AssignedSite.ToLower() switch
+            {
+                "philippines" => "Singapore Standard Time",
+                "india" => "India Standard Time",
+                "united states" => "Eastern Standard Time",
+                _ => "UTC"
+            };
+
+            try {
+                TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
+                return TimeZoneInfo.ConvertTime(DateTime.Now, zone);
+            } catch {
+                return DateTime.Now;
+            }
+        }
+    }
+
+    class Program
+    {
+        // Dictionary name kept as per slide requirements
+        static Dictionary<string, string> EmployeeTimeinTimeOutRecord = new Dictionary<string, string>();
+
+        static void Main(string[] args)
+        {
+            // INPUT
+            Console.Write("Employee Number:\n");
+            string id = Console.ReadLine();
+
+            Console.Write("Employee Name:\n");
+            string name = Console.ReadLine();
+
+            Console.Write("Which office are you located?\n");
+            string loc = Console.ReadLine();
+
+            // LOGIC
+            SiteManager manager = new SiteManager(loc);
+            DateTime stampedTime = manager.GetRegionalTime();
+
+            // SAVING
+            EmployeeTimeinTimeOutRecord["Employee Number"] = id;
+            EmployeeTimeinTimeOutRecord["Employee Name"] = name;
+            EmployeeTimeinTimeOutRecord["Office Location"] = manager.AssignedSite;
+            EmployeeTimeinTimeOutRecord["Date"] = stampedTime.ToString("MM/dd/yy");
+            EmployeeTimeinTimeOutRecord["Time"] = stampedTime.ToString("hh:mm:ss tt");
+
+            // OUTPUT (Matching your slide's layout)
+            Console.WriteLine("\nYou clocked in at:");
+            Console.WriteLine($"Date:{EmployeeTimeinTimeOutRecord["Date"]}");
+            Console.WriteLine($"Time: {EmployeeTimeinTimeOutRecord["Time"]}");
+
+            Console.WriteLine("\nEmployee Log:");
+            Console.WriteLine($"Name:{EmployeeTimeinTimeOutRecord["Employee Name"]}");
+            Console.WriteLine($"Location:{EmployeeTimeinTimeOutRecord["Office Location"]}");
+            Console.WriteLine($"Time-In:{EmployeeTimeinTimeOutRecord["Date"]} {EmployeeTimeinTimeOutRecord["Time"]}");
+        }
+    }
+}
